@@ -345,8 +345,14 @@ function attachPlacement(page) {
       let h = ghost.offsetHeight;
       ghost.remove();
 
-      // Clic suelto sin arrastrar (recuadro demasiado pequeño) -> se ignora.
-      if (w < 30 || h < 18) return;
+      // Clic suelto sin arrastrar: recuadro de tamaño estándar centrado donde se ha pulsado.
+      if (w < 30 || h < 18) {
+        w = Math.min(180, rect.width); h = Math.min(60, rect.height);
+        const px = Math.max(0, Math.min(startX - w / 2, rect.width - w));
+        const py = Math.max(0, Math.min(startY - h / 2, rect.height - h));
+        createField(page, px, py, w, h);
+        return;
+      }
       createField(page, x, y, w, h);
       // El modo "colocar campo" sigue activo: se pueden dibujar varios
       // recuadros seguidos sin volver a pulsar el botón cada vez.

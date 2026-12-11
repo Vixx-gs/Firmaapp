@@ -10,8 +10,11 @@ const KNOWN_USERS_KEY = 'firma_known_users';
 /** Si el teléfono no tiene prefijo internacional, asume España (+34). */
 function normalizePhone(phone) {
   if (!phone) return '';
-  const p = phone.replace(/\s/g, '');
-  return p.startsWith('+') ? p : `+34${p}`;
+  let p = String(phone).replace(/[^\d+]/g, '');
+  if (p.startsWith('00')) p = `+${p.slice(2)}`;
+  if (p.startsWith('+')) return p;
+  if (/^34\d{9}$/.test(p)) return `+${p}`;
+  return `+34${p}`;
 }
 
 // Personas con acceso a Firma en el portal (se refrescan al abrir el modal).
@@ -126,8 +129,7 @@ function renderSuggestions(query) {
         if (known.email && !emailInput.value) emailInput.value = known.email;
         if (known.phone) {
           const full = normalizePhone(known.phone);
-          setPhoneValue(full);
-          phoneInput.value = full.replace(/^\+\d{1,4}/, '');
+          phoneInput.value = setPhoneValue(full);
         }
       }
     });
@@ -163,8 +165,7 @@ function openModal(signer, { isNew = false } = {}) {
   phoneInput.value = '';
   if (resolvedPhone) {
     const full = normalizePhone(resolvedPhone);
-    setPhoneValue(full);
-    phoneInput.value = full.replace(/^\+\d{1,4}/, '');
+    phoneInput.value = setPhoneValue(full);
   } else {
     setPhoneValue('');
   }
@@ -223,9 +224,9 @@ form.addEventListener('submit', (e) => {
   const wasNew = editingIsNew;
   closeModal();
 
-  if (wasNew) {
-    document.dispatchEvent(new CustomEvent('firma:signerReady', { detail: { ...signer } }));
-  }
+  // Nuevo o editado: se activa el modo de colocar recuadros para ese firmante
+  document.dispatchEvent(new CustomEvent('firma:signerReady', { detail: { ...signer }, }));
+  void wasNew;
 });
 
 function renderChip(signer) {

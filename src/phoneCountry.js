@@ -293,8 +293,10 @@ export function resetPhoneCountry() {
 /** Precarga el selector con un número ya guardado (p. ej. al reabrir el modal). */
 export function setPhoneValue(fullPhone) {
   getEls();
-  if (!fullPhone) return;
+  if (!fullPhone) return '';
   const match = COUNTRIES.slice().sort((a, b) => b.dial.length - a.dial.length)
     .find((c) => fullPhone.startsWith(c.dial));
   if (match) selectCountry(match);
+  // Devuelve el número sin el prefijo del país elegido (solo ese prefijo, no más cifras)
+  return match ? fullPhone.slice(match.dial.length) : fullPhone.replace(/^\+/, '');
 }
